@@ -11,6 +11,7 @@ public class BreedFetcherForLocalTesting implements BreedFetcher {
     private int callCount = 0;
 
     @Override
+    // do not throws Breed before
     public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
         callCount++;
         if ("hound".equalsIgnoreCase(breed)) {

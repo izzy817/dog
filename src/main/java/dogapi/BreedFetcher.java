@@ -22,8 +22,13 @@ public interface BreedFetcher {
 //            super("Breed not found: " + breed);
 //        }
 //    }
-        class BreedNotFoundException extends Exception {
-            public BreedNotFoundException(String message) { super(message); }
-            public BreedNotFoundException(String message, Throwable cause) { super(message, cause); }
+    class BreedNotFoundException extends Exception {
+        public BreedNotFoundException(String breed) {
+            super(breed);
         }
+        public BreedNotFoundException(String breed, Throwable cause) {
+            super(breed, cause);
+        }
+    }
 }
+// task 4 finish

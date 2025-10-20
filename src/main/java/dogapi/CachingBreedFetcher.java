@@ -15,34 +15,29 @@ import java.util.*;
 public class CachingBreedFetcher implements BreedFetcher {
     // Task 2: Complete this class
     private final BreedFetcher delegate;
-    private int callsMade = 0;
+    private int callsMade = 0; //origin code
     private final Map<String, List<String>> cache = new HashMap<>();
 
     public CachingBreedFetcher(BreedFetcher fetcher) {
-          this.delegate = Objects.requireNonNull(fetcher, "fetcher");
+        this.delegate = fetcher;
     }
 
     @Override
+    // task2 override this
     public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
         // return statement included so that the starter code can compile and run.
-        final String key = normalize(breed);
-
-        List<String> cached = cache.get(key);
-        if (cached != null) {
-            return new ArrayList<>(cached);
+        if (cache.containsKey(breed)) {
+            return cache.get(breed);
         }
 
         callsMade++;
         List<String> result = delegate.getSubBreeds(breed);
-
-        cache.put(key, new ArrayList<>(result));
-        return new ArrayList<>(result);
+        cache.put(breed, result);
+        return result;
     }
 
     public int getCallsMade() {
         return callsMade;
     }
-    private static String normalize(String s) {
-        return s == null ? "" : s.trim().toLowerCase(Locale.ROOT);
-    }
+    //
 }

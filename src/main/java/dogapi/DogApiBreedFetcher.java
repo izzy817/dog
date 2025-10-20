@@ -17,6 +17,10 @@ import java.util.*;
 public class DogApiBreedFetcher implements BreedFetcher {
     private final OkHttpClient client = new OkHttpClient();
 
+    private static final String STATUS = "status";
+    private static final String MESSAGE = "message";
+    private static final String SUCCESS = "success";
+
     /**
      * Fetch the list of sub breeds for the given breed from the dog.ceo API.
      * @param breed the breed to fetch sub breeds for
@@ -24,23 +28,21 @@ public class DogApiBreedFetcher implements BreedFetcher {
      * @throws BreedNotFoundException if the breed does not exist (or if the API call fails for any reason)
      */
     @Override
+    //task 1
     public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
         if (breed == null || breed.isBlank()) {
             throw new BreedNotFoundException("Breed is empty");
         }
 
-        final String b = breed.trim().toLowerCase(java.util.Locale.ROOT);
-
-        // https://dog.ceo/api/breed/{breed}/list
-        okhttp3.HttpUrl url = okhttp3.HttpUrl.parse("https://dog.ceo/api/breed")
+        okhttp3.HttpUrl url = okhttp3.HttpUrl.parse("https://dog.ceo")
                 .newBuilder()
-                .addPathSegment(b)
+                .addPathSegments("api/breed")
+                .addPathSegment(breed)
                 .addPathSegment("list")
                 .build();
 
-        okhttp3.Request request = new okhttp3.Request.Builder()
+        Request request = new okhttp3.Request.Builder()
                 .url(url)
-                .get()
                 .build();
 
         try (okhttp3.Response resp = client.newCall(request).execute()) {
@@ -48,24 +50,24 @@ public class DogApiBreedFetcher implements BreedFetcher {
                 throw new BreedNotFoundException("Empty response body");
             }
 
-            String json = resp.body().string();
-            org.json.JSONObject root = new org.json.JSONObject(json);
+            final String response = resp.body().string();
+            final JSONObject responseBody = new JSONObject(response);
 
-            // fail：{ "status":"error", "message":"Breed not found ...", "code":404 }
-            if (!"success".equalsIgnoreCase(root.optString("status"))) {
-                String msg = root.optString("message", "Breed not found");
-                throw new BreedNotFoundException(msg);
+            if (SUCCESS.equals(responseBody.getString(STATUS))) {
+                JSONArray subBreeds = responseBody.getJSONArray(MESSAGE);
+                List<String> result = new ArrayList<>(subBreeds.length());
+                for (int i = 0; i < subBreeds.length(); i++) {
+                    result.add(subBreeds.getString(i));
+                }
+                return result;
             }
-
-            org.json.JSONArray arr = root.getJSONArray("message");
-            java.util.List<String> out = new java.util.ArrayList<>(arr.length());
-            for (int i = 0; i < arr.length(); i++) {
-                out.add(arr.getString(i));
+            else {
+                throw new BreedNotFoundException(responseBody.getString(MESSAGE));
             }
-            return out;
 
         } catch (java.io.IOException | org.json.JSONException e) {
             throw new BreedNotFoundException("Failed to fetch sub-breeds: " + e.getMessage());
         }
+        //task1 finish
     }
 }
